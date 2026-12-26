@@ -1,0 +1,351 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Textbooks | Lumora</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .textbook-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .textbook-card {
+            background: white;
+            padding: 24px;
+            border: 1px solid #ECEEF0;
+            border-radius: 18px;
+        }
+
+        .textbook-card h3 {
+            margin: 12px 0 8px;
+            color: #303747;
+        }
+
+        .textbook-card p {
+            color: #858B99;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .textbook-card a {
+            display: inline-block;
+            margin-top: 16px;
+            color: #7C83D8;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .textbook-icon {
+            font-size: 30px;
+        }
+
+        #textbookStatus {
+            color: #858B99;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="library-page">
+
+    <header class="library-header">
+        <a href="index.html" class="back-link">← Dashboard</a>
+        <div class="logo">
+            <div class="logo-icon">L</div>
+            <span>LUMORA</span>
+        </div>
+    </header>
+
+    <section class="library-welcome">
+        <span class="eyebrow">YOUR LEARNING LIBRARY</span>
+        <h1>Textbooks<span>.</span></h1>
+        <p>Your textbooks, organised in one peaceful space.</p>
+    </section>
+
+    <section class="library-content">
+        <div class="library-heading">
+            <div>
+                <h2>Available textbooks</h2>
+                <p>Explore your classroom study materials.</p>
+            </div>
+            <span class="library-count">LIBRARY</span>
+        </div>
+
+        <p id="textbookStatus">Loading textbooks...</p>
+        <div id="textbookGrid" class="textbook-grid"></div>
+    </section>
+
+    <footer>
+        <span>© 2026 LUMORA</span>
+        <span>Made for learning. Built for growth.</span>
+    </footer>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<script src="textbooks.js"></script>
+<script>
+
+async function loadTextbooks() {
+    const status = document.getElementById("textbookStatus");
+    const grid = document.getElementById("textbookGrid");
+
+    const { data, error } = await supabaseClient
+        .from("resources")
+        .select("*")
+        .eq("category", "textbook")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        status.textContent = "Unable to load textbooks: " + error.message;
+        return;
+    }
+
+    grid.replaceChildren();
+
+    if (!data || data.length === 0) {
+        status.textContent = "No textbooks uploaded yet.";
+        return;
+    }
+
+    for (const book of data) {
+        const { data: fileData, error: fileError } =
+            await supabaseClient.storage
+                .from("lumora-files")
+                .createSignedUrl(book.file_path, 3600);
+
+        const card = document.createElement("div");
+        card.className = "textbook-card";
+
+        const icon = document.createElement("div");
+        icon.className = "textbook-icon";
+        icon.textContent = "📚";
+
+        const title = document.createElement("h3");
+        title.textContent = book.title;
+
+        const subject = document.createElement("p");
+        subject.textContent = book.subject || "General";
+
+        card.append(icon, title, subject);
+
+        if (!fileError && fileData?.signedUrl) {
+            const link = document.createElement("a");
+            link.href = fileData.signedUrl;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "Open textbook ↗";
+            card.appendChild(link);
+        } else {
+            const message = document.createElement("p");
+            message.textContent = "Unable to open this textbook.";
+            card.appendChild(message);
+        }
+
+        grid.appendChild(card);
+    }
+
+    status.textContent = `${data.length} textbook(s) available`;
+}
+
+loadTextbooks();
+
+</script>
+<style>
+
+/* =================================
+   LUMORA TEXTBOOK LIBRARY
+================================= */
+
+.library-page {
+    max-width: 1250px;
+    margin: auto;
+    padding: 0 45px;
+}
+
+.library-header {
+    height: 95px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #E9EBE7;
+}
+
+.library-welcome {
+    padding: 55px 0 35px;
+}
+
+.library-welcome h1 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 45px;
+    margin: 12px 0;
+    color: #303747;
+}
+
+.library-welcome h1 span {
+    color: #7C83D8;
+}
+
+.library-welcome p,
+.library-heading p {
+    color: #858B99;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.library-content {
+    margin-top: 15px;
+}
+
+.library-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 25px;
+}
+
+.library-heading h2 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 25px;
+    color: #303747;
+    margin-bottom: 7px;
+}
+
+.library-count {
+    padding: 10px 15px;
+    background: #EEEEFC;
+    color: #7C83D8;
+    border-radius: 9px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+/* TEXTBOOK GRID */
+
+.textbook-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 22px;
+    margin-top: 25px;
+}
+
+.textbook-card {
+    position: relative;
+    background: #FFFFFF;
+    border: 1px solid #ECEEF0;
+    border-radius: 20px;
+    padding: 25px;
+    transition: 0.25s ease;
+    overflow: hidden;
+}
+
+.textbook-card:hover {
+    transform: translateY(-5px);
+    border-color: #C9CBEF;
+    box-shadow: 0 12px 30px rgba(48, 55, 71, 0.07);
+}
+
+.textbook-icon {
+    width: 55px;
+    height: 55px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #F0F0FC;
+    border-radius: 15px;
+    font-size: 27px;
+    margin-bottom: 20px;
+}
+
+.textbook-card h3 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 18px;
+    color: #303747;
+    margin: 0 0 9px;
+}
+
+.textbook-card p {
+    color: #858B99;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.textbook-card a {
+    display: inline-flex;
+    margin-top: 20px;
+    padding: 11px 16px;
+    background: #EEEEFC;
+    color: #7077CC;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+    transition: 0.2s ease;
+}
+
+.textbook-card a:hover {
+    background: #7C83D8;
+    color: #FFFFFF;
+}
+
+/* LOADING AND EMPTY STATES */
+
+#textbookStatus {
+    color: #858B99;
+    font-size: 14px;
+    margin: 20px 0;
+}
+
+/* FOOTER */
+
+.library-page footer {
+    margin-top: 65px;
+    padding: 25px 0;
+    border-top: 1px solid #E9EBE7;
+    display: flex;
+    justify-content: space-between;
+    color: #858B99;
+    font-size: 12px;
+}
+
+/* MOBILE */
+
+@media (max-width: 650px) {
+    .library-page {
+        padding: 0 20px;
+    }
+
+    .library-welcome h1 {
+        font-size: 36px;
+    }
+
+    .textbook-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .library-heading {
+        align-items: flex-start;
+        gap: 15px;
+    }
+
+    .library-page footer {
+        flex-direction: column;
+        gap: 10px;
+    }
+}
+
+</style>
+
+</body>
+</html>

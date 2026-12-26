@@ -1,0 +1,648 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel | Lumora</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel | Lumora</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        [hidden] {
+            display: none !important;
+        }
+
+        .auth-box {
+            max-width: 440px;
+            margin: 55px auto;
+            padding: 35px;
+            background: white;
+            border: 1px solid #ECEEF0;
+            border-radius: 22px;
+        }
+
+        .auth-box h2 {
+            margin-bottom: 10px;
+        }
+
+        .auth-box p {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .auth-box label {
+            display: block;
+            margin: 16px 0 7px;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .auth-box input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #DDE0E5;
+            border-radius: 10px;
+            font: inherit;
+            box-sizing: border-box;
+        }
+
+        .auth-box button,
+        .logout-button {
+            padding: 13px 20px;
+            border: none;
+            border-radius: 10px;
+            background: var(--lavender);
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .auth-box button {
+            width: 100%;
+            margin-top: 22px;
+        }
+
+        #loginMessage {
+            margin-top: 15px;
+            color: #B45353;
+            font-size: 13px;
+        }
+
+        .admin-top-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        @media(max-width: 650px) {
+            .admin-page {
+                padding: 0 20px;
+            }
+            .auth-box {
+                margin: 35px 0;
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="admin-page">
+
+    <header class="admin-header">
+        <a href="index.html" class="logo">
+            <div class="logo-icon">L</div>
+            <span>LUMORA</span>
+        </a>
+        <span class="admin-label">ADMINISTRATION</span>
+    </header>
+
+    <!-- LOGIN SECTION -->
+    <section id="loginSection" class="auth-box" hidden>
+        <span class="eyebrow">SECURE ACCESS</span>
+        <h2>Welcome back.</h2>
+        <p>Sign in using your administrator account.</p>
+
+        <form id="loginForm">
+            <label for="adminEmail">Email address</label>
+            <input
+                type="email"
+                id="adminEmail"
+                placeholder="Enter your email"
+                required
+            >
+
+            <label for="adminPassword">Password</label>
+            <input
+                type="password"
+                id="adminPassword"
+                placeholder="Enter your password"
+                required
+            >
+
+            <button type="submit">Sign in to Lumora</button>
+            <p id="loginMessage" aria-live="polite"></p>
+        </form>
+    </section>
+
+    <!-- ADMIN DASHBOARD -->
+    <main id="dashboardSection" hidden>
+
+        <section class="admin-welcome">
+            <span class="eyebrow">CONTROL CENTRE</span>
+            <h1>Admin <span>Panel.</span></h1>
+            <p>Manage and organise your classroom learning resources.</p>
+        </section>
+
+        <div class="admin-top-actions">
+            <span>Administrator access verified</span>
+            <button id="logoutButton" class="logout-button">
+                Log out
+            </button>
+        </div>
+
+        <section class="admin-overview">
+            <div class="admin-card">
+                <div class="admin-card-icon">📚</div>
+                <h3>Textbooks</h3>
+                <p>Manage textbook resources for your class.</p>
+                <a href="textbooks.html">View library ↗</a>
+            </div>
+
+            <div class="admin-card">
+                <div class="admin-card-icon">📝</div>
+                <h3>My Notes</h3>
+                <p>Manage notes and additional study materials.</p>
+                <a href="notes.html">View notes ↗</a>
+            </div>
+        </section>
+
+        <section class="upload-section">
+            <div class="upload-heading">
+                <div>
+                    <span class="eyebrow">RESOURCE MANAGEMENT</span>
+                    <h2>Upload materials</h2>
+                    <p>Upload and manage classroom resources.</p>
+                </div>
+                <div class="secure-icon">🔒</div>
+            </div>
+
+            
+<div class="upload-placeholder">
+    <form id="uploadForm" style="width:100%; max-width:550px;">
+
+        <label for="resourceTitle">Resource title</label>
+        <input id="resourceTitle" type="text"
+               placeholder="Enter resource title" required>
+
+        <label for="resourceCategory">Resource type</label>
+        <select id="resourceCategory" required>
+            <option value="textbook">Textbook</option>
+            <option value="notes">My Notes</option>
+        </select>
+
+        <label for="resourceSubject">Subject</label>
+        <input id="resourceSubject" type="text"
+               placeholder="e.g. Mathematics" required>
+
+        <label for="resourceDescription">Description</label>
+        <input id="resourceDescription" type="text"
+               placeholder="Optional description">
+
+        <label for="resourceFile">Choose PDF</label>
+        <input id="resourceFile" type="file"
+               accept=".pdf,application/pdf" required>
+
+        <button type="submit" class="logout-button"
+                style="margin-top:20px; width:100%;">
+            Upload Resource
+        </button>
+
+        <p id="uploadMessage" aria-live="polite"></p>
+    </form>
+</div>
+
+<section style="margin-top:35px;">
+    <h2>Uploaded Resources</h2>
+    <div id="resourcesList">
+        Loading resources...
+    </div>
+</section>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <span>© 2026 LUMORA</span>
+        <a href="index.html">Back to Dashboard →</a>
+    </footer>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<script src="admin.js"></script>
+
+
+<style>
+
+/* ADMIN PANEL */
+
+.admin-page {
+    max-width: 1250px;
+    margin: auto;
+    padding: 0 45px;
+}
+
+.admin-header {
+    height: 95px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #E9EBE7;
+}
+
+.admin-header .logo {
+    text-decoration: none;
+    color: var(--text);
+    margin: 0;
+}
+
+.admin-label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    color: var(--lavender);
+    background: #EEEEFC;
+    padding: 11px 16px;
+    border-radius: 10px;
+}
+
+.admin-welcome {
+    padding: 55px 0 35px;
+}
+
+.admin-welcome h1 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 45px;
+    margin: 12px 0;
+}
+
+.admin-welcome h1 span {
+    color: var(--lavender);
+}
+
+.admin-welcome p,
+.admin-card p,
+.upload-heading p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.admin-overview {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px;
+}
+
+.admin-card {
+    background: white;
+    border: 1px solid #ECEEF0;
+    border-radius: 20px;
+    padding: 27px;
+}
+
+.admin-card-icon {
+    font-size: 28px;
+    margin-bottom: 15px;
+}
+
+.admin-card h3,
+.upload-placeholder h3 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 22px;
+    margin-bottom: 8px;
+}
+
+.admin-card a {
+    display: inline-block;
+    margin-top: 18px;
+    color: var(--lavender);
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.upload-section {
+    margin-top: 45px;
+}
+
+.upload-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 22px;
+}
+
+.upload-heading h2 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 26px;
+    margin: 10px 0;
+}
+
+.secure-icon {
+    font-size: 27px;
+}
+
+.upload-placeholder {
+    background: white;
+    border: 2px dashed #D9DAEB;
+    border-radius: 22px;
+    min-height: 260px;
+    padding: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+}
+
+.upload-symbol {
+    font-size: 42px;
+    color: var(--lavender);
+    margin-bottom: 15px;
+}
+
+.upload-placeholder p {
+    max-width: 510px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.setup-status {
+    margin-top: 22px;
+    padding: 10px 15px;
+    border-radius: 9px;
+    background: #FFF5E7;
+    color: #A47D43;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.admin-page footer {
+    align-items: center;
+}
+
+.admin-page footer a {
+    color: var(--lavender);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+@media (max-width: 650px) {
+    .admin-page {
+        padding: 0 20px;
+    }
+
+    .admin-overview {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-welcome h1 {
+        font-size: 37px;
+    }
+
+    .admin-label {
+        font-size: 8px;
+        padding: 9px;
+    }
+}
+
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<script>
+
+
+const loginSection = document.getElementById("loginSection");
+const dashboardSection = document.getElementById("dashboardSection");
+const loginForm = document.getElementById("loginForm");
+const loginMessage = document.getElementById("loginMessage");
+
+const uploadForm = document.getElementById("uploadForm");
+const uploadMessage = document.getElementById("uploadMessage");
+const resourcesList = document.getElementById("resourcesList");
+
+const BUCKET = "lumora-files";
+
+function showLogin() {
+    loginSection.hidden = false;
+    dashboardSection.hidden = true;
+}
+
+async function checkAdmin() {
+    const { data: { session } } =
+        await supabaseClient.auth.getSession();
+
+    if (!session) {
+        showLogin();
+        return;
+    }
+
+    const { data: { user }, error } =
+        await supabaseClient.auth.getUser();
+
+    if (error || user?.app_metadata?.role !== "admin") {
+        await supabaseClient.auth.signOut();
+        showLogin();
+        loginMessage.textContent = "Administrator access required.";
+        return;
+    }
+
+    loginSection.hidden = true;
+    dashboardSection.hidden = false;
+
+    loadResources();
+}
+
+loginForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    loginMessage.textContent = "Signing in...";
+
+    const email = document.getElementById("adminEmail").value.trim();
+    const password = document.getElementById("adminPassword").value;
+
+    const { error } = await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+    });
+
+    if (error) {
+        loginMessage.textContent = error.message;
+        return;
+    }
+
+    await checkAdmin();
+});
+
+document.getElementById("logoutButton").addEventListener("click", async () => {
+    await supabaseClient.auth.signOut();
+    showLogin();
+});
+
+uploadForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const title = document.getElementById("resourceTitle").value.trim();
+    const category = document.getElementById("resourceCategory").value;
+    const subject = document.getElementById("resourceSubject").value.trim();
+    const description = document.getElementById("resourceDescription").value.trim();
+    const file = document.getElementById("resourceFile").files[0];
+
+    if (!file) {
+        uploadMessage.textContent = "Please choose a PDF.";
+        return;
+    }
+
+    if (!file.name.toLowerCase().endsWith(".pdf")) {
+        uploadMessage.textContent = "Only PDF files are allowed.";
+        return;
+    }
+
+    if (file.size > 20 * 1024 * 1024) {
+        uploadMessage.textContent = "File must be smaller than 20 MB.";
+        return;
+    }
+
+    uploadMessage.textContent = "Uploading...";
+    const button = uploadForm.querySelector("button");
+    button.disabled = true;
+
+    let filePath = "";
+
+    try {
+        const { data: { user }, error: userError } =
+            await supabaseClient.auth.getUser();
+
+        if (userError || user?.app_metadata?.role !== "admin") {
+            throw new Error("Administrator access required.");
+        }
+
+        const safeName = file.name.replace(/[^\w.-]/g, "_");
+        filePath = `${crypto.randomUUID()}-${safeName}`;
+
+        const { error: storageError } = await supabaseClient
+            .storage
+            .from(BUCKET)
+            .upload(filePath, file, {
+                contentType: "application/pdf",
+                upsert: false
+            });
+
+        if (storageError) throw storageError;
+
+        const { error: databaseError } = await supabaseClient
+            .from("resources")
+            .insert([{
+                title,
+                category,
+                subject,
+                description,
+                file_path: filePath
+            }]);
+
+        if (databaseError) {
+            await supabaseClient.storage.from(BUCKET).remove([filePath]);
+            throw databaseError;
+        }
+
+        uploadMessage.textContent = "Upload successful!";
+        uploadForm.reset();
+
+        await loadResources();
+
+    } catch (error) {
+        uploadMessage.textContent = "Upload failed: " + error.message;
+    } finally {
+        button.disabled = false;
+    }
+});
+
+async function loadResources() {
+    resourcesList.textContent = "Loading...";
+
+    const { data, error } = await supabaseClient
+        .from("resources")
+        .select("id, title, category, subject, file_path")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        resourcesList.textContent = "Could not load resources: " + error.message;
+        return;
+    }
+
+    resourcesList.replaceChildren();
+
+    if (!data.length) {
+        resourcesList.textContent = "No resources uploaded yet.";
+        return;
+    }
+
+    data.forEach((resource) => {
+        const card = document.createElement("div");
+        card.style.cssText =
+            "background:white;padding:18px;margin:12px 0;border-radius:12px;border:1px solid #eee;";
+
+        const heading = document.createElement("h3");
+        heading.textContent = resource.title;
+
+        const details = document.createElement("p");
+        details.textContent =
+            `${resource.category} • ${resource.subject}`;
+
+        const deleteButton = document.createElement("button");
+        deleteButton.textContent = "Delete";
+        deleteButton.className = "logout-button";
+
+        deleteButton.addEventListener("click", () => {
+            deleteResource(resource.id, resource.file_path);
+        });
+
+        card.append(heading, details, deleteButton);
+        resourcesList.appendChild(card);
+    });
+}
+
+async function deleteResource(id, filePath) {
+    if (!confirm("Are you sure you want to delete this resource?")) {
+        return;
+    }
+
+    const { error: storageError } = await supabaseClient
+        .storage
+        .from(BUCKET)
+        .remove([filePath]);
+
+    if (storageError) {
+        alert("File deletion failed: " + storageError.message);
+        return;
+    }
+
+    const { error: databaseError } = await supabaseClient
+        .from("resources")
+        .delete()
+        .eq("id", id);
+
+    if (databaseError) {
+        alert("Database deletion failed: " + databaseError.message);
+        return;
+    }
+
+    alert("Resource deleted.");
+    await loadResources();
+}
+
+checkAdmin();
+
+
+</script>
+</body>
+</html>

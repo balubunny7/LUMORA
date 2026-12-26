@@ -1,0 +1,214 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Notes | Lumora</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="library-page notes-page">
+
+    <header class="library-header">
+        <a href="index.html" class="back-link">← Dashboard</a>
+        <div class="logo">
+            <div class="logo-icon">L</div>
+            <span>LUMORA</span>
+        </div>
+    </header>
+
+    <section class="library-welcome">
+        <span class="eyebrow">YOUR KNOWLEDGE COLLECTION</span>
+        <h1>My Notes<span>.</span></h1>
+        <p>Important notes and learning resources, all together.</p>
+    </section>
+
+    <section class="library-content">
+
+        <div class="library-heading">
+            <div>
+                <h2>Available notes</h2>
+                <p>Discover notes shared with your classroom.</p>
+            </div>
+            <span class="library-count">COLLECTION</span>
+        </div>
+
+        <p id="notesStatus">Loading notes...</p>
+        <div id="notesGrid" class="notes-grid"></div>
+
+    </section>
+
+    <footer>
+        <span>© 2026 LUMORA</span>
+        <span>Made for learning. Built for growth.</span>
+    </footer>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<script src="notes.js"></script>
+<script>
+
+async function loadNotes() {
+    const status = document.getElementById("notesStatus");
+    const grid = document.getElementById("notesGrid");
+
+    const { data, error } = await supabaseClient
+        .from("resources")
+        .select("*")
+        .eq("category", "notes")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        status.textContent = "Unable to load notes: " + error.message;
+        return;
+    }
+
+    grid.replaceChildren();
+
+    if (!data || data.length === 0) {
+        status.textContent = "No notes uploaded yet.";
+        return;
+    }
+
+    for (const note of data) {
+        const { data: fileData, error: fileError } =
+            await supabaseClient.storage
+                .from("lumora-files")
+                .createSignedUrl(note.file_path, 3600);
+
+        const card = document.createElement("div");
+        card.className = "notes-card";
+
+        const icon = document.createElement("div");
+        icon.className = "notes-icon";
+        icon.textContent = "📝";
+
+        const title = document.createElement("h3");
+        title.textContent = note.title;
+
+        const subject = document.createElement("p");
+        subject.textContent = note.subject || "General";
+
+        card.append(icon, title, subject);
+
+        if (!fileError && fileData?.signedUrl) {
+            const link = document.createElement("a");
+            link.href = fileData.signedUrl;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "Open notes ↗";
+            card.appendChild(link);
+        } else {
+            const message = document.createElement("p");
+            message.textContent = "Unable to open these notes.";
+            card.appendChild(message);
+        }
+
+        grid.appendChild(card);
+    }
+
+    status.textContent = `${data.length} note(s) available`;
+}
+
+loadNotes();
+
+</script>
+<style>
+
+/* =================================
+   LUMORA MY NOTES
+================================= */
+
+.notes-page .library-welcome h1 span {
+    color: #83B69D;
+}
+
+.notes-page .library-count {
+    background: #EAF5EE;
+    color: #679C7E;
+}
+
+.notes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 22px;
+    margin-top: 25px;
+}
+
+.notes-card {
+    background: #FFFFFF;
+    border: 1px solid #E6EEE8;
+    border-radius: 20px;
+    padding: 25px;
+    transition: 0.25s ease;
+}
+
+.notes-card:hover {
+    transform: translateY(-5px);
+    border-color: #BBD9C7;
+    box-shadow: 0 12px 30px rgba(48, 55, 71, 0.06);
+}
+
+.notes-icon {
+    width: 55px;
+    height: 55px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #EAF5EE;
+    border-radius: 15px;
+    font-size: 27px;
+    margin-bottom: 20px;
+}
+
+.notes-card h3 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 18px;
+    color: #303747;
+    margin: 0 0 9px;
+}
+
+.notes-card p {
+    color: #858B99;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.notes-card a {
+    display: inline-flex;
+    margin-top: 15px;
+    padding: 11px 16px;
+    background: #EAF5EE;
+    color: #679C7E;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+    transition: 0.2s ease;
+}
+
+.notes-card a:hover {
+    background: #83B69D;
+    color: white;
+}
+
+#notesStatus {
+    color: #858B99;
+    font-size: 14px;
+    margin: 20px 0;
+}
+
+@media (max-width: 650px) {
+    .notes-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+</style>
+
+</body>
+</html>
